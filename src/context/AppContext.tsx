@@ -351,9 +351,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   )
 
   // Modals & UI states
-  const [showOnboardingModal, setShowOnboardingModal] = useState<boolean>(!profile.onboardingCompleted)
+  const [showOnboardingModal, setShowOnboardingModal] = useState<boolean>(false)
   const [showLogDistractionModal, setShowLogDistractionModal] = useState<boolean>(false)
   const [tabAwayNotice, setTabAwayNotice] = useState<{ show: boolean; seconds: number } | null>(null)
+
+  useEffect(() => {
+    const accountDataReady = databaseReady && databaseUserId === authUserId
+    if (
+      !authReady ||
+      !authUser.isAuthenticated ||
+      !accountDataReady ||
+      needsLegacyImport ||
+      profile.onboardingCompleted
+    ) return
+
+    setShowOnboardingModal(true)
+  }, [authReady, authUser, authUserId, databaseReady, databaseUserId, needsLegacyImport, profile.onboardingCompleted])
 
   // Active focus session state
   const [activeFocus, setActiveFocus] = useState<ActiveFocusState>(idleFocusState)
